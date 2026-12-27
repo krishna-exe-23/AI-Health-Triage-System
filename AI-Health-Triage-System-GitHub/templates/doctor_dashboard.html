@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Doctor Dashboard - AI Health Triage</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --nav-bg: #111827;
+      --card-bg: #ffffff;
+      --primary: #06b6d4;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); }
+
+    /* Navbar */
+    .navbar {
+      background: var(--nav-bg);
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 32px;
+    }
+    .brand { font-size: 1.25rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .nav-links { display: flex; gap: 20px; align-items: center; }
+    .nav-links a { color: #d1d5db; text-decoration: none; font-size: 0.95rem; }
+    .nav-links a:hover, .nav-links a.active { color: #fff; }
+    .btn-logout { background: #ef4444; color: #fff; padding: 6px 14px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+
+    /* Layout */
+    .container { max-width: 1200px; margin: 28px auto; padding: 0 20px; }
+
+    /* Doctor Profile Banner */
+    .banner {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+      margin-bottom: 24px;
+    }
+    .banner-left { display: flex; align-items: center; gap: 18px; }
+    .avatar-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 1.7rem;
+    }
+    .doc-name { font-size: 1.4rem; font-weight: 700; color: #111827; }
+    .doc-spec { color: #2563eb; font-weight: 600; font-size: 0.95rem; }
+    .badge-exp { background: #e0f2fe; color: #0284c7; padding: 3px 10px; border-radius: 12px; font-size: 0.8rem; margin-left: 8px; font-weight: 600; }
+
+    /* Stat Cards */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+      border-left: 5px solid var(--primary);
+    }
+    .stat-card.pending { border-left-color: #f59e0b; }
+    .stat-card.accepted { border-left-color: #10b981; }
+    .stat-card.triage { border-left-color: #8b5cf6; }
+    .stat-label { font-size: 0.85rem; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+    .stat-val { font-size: 2rem; font-weight: 700; margin-top: 6px; color: #111827; }
+
+    /* Table Sections */
+    .card-box {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+      margin-bottom: 24px;
+    }
+    .card-box-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .card-title { font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .view-all { font-size: 0.9rem; color: #2563eb; text-decoration: none; font-weight: 600; }
+
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: 12px 14px; background: #f9fafb; font-size: 0.82rem; color: var(--muted); text-transform: uppercase; }
+    td { padding: 14px; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    tr:last-child td { border-bottom: none; }
+
+    /* Status Badges */
+    .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; display: inline-block; }
+    .badge-Pending { background: #fef3c7; color: #d97706; }
+    .badge-Accepted { background: #dcfce7; color: #16a34a; }
+    .badge-Rejected { background: #fee2e2; color: #dc2626; }
+    .badge-High { background: #fee2e2; color: #dc2626; }
+    .badge-Moderate { background: #fef3c7; color: #d97706; }
+    .badge-Mild { background: #e0f2fe; color: #0284c7; }
+
+    /* Buttons */
+    .btn-sm { padding: 5px 12px; border-radius: 6px; text-decoration: none; font-size: 0.82rem; font-weight: 600; display: inline-block; margin-right: 4px; }
+    .btn-accept { background: #10b981; color: #fff; }
+    .btn-reject { background: #ef4444; color: #fff; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navbar -->
+  <header class="navbar">
+    <div class="brand"><i class="fa-solid fa-heart-pulse"></i> AI Health Triage</div>
+    <nav class="nav-links">
+      <a href="{{ url_for('doctor_dashboard') }}" class="active"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+      <a href="{{ url_for('appointments') }}"><i class="fa-solid fa-calendar-check"></i> Appointments</a>
+      <a href="{{ url_for('patients') }}"><i class="fa-solid fa-hospital-user"></i> Patients</a>
+      <a href="{{ url_for('logout') }}" class="btn-logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Doctor Profile Bar -->
+    <div class="banner">
+      <div class="banner-left">
+        <div class="avatar-icon"><i class="fa-solid fa-user-doctor"></i></div>
+        <div>
+          <div class="doc-name">{{ doctor.name }}</div>
+          <div class="doc-spec">{{ doctor.specialization }} <span class="badge-exp">{{ doctor.experience }}</span></div>
+        </div>
+      </div>
+      <div>
+        <a href="{{ url_for('appointments') }}" class="btn-sm btn-accept" style="padding: 10px 18px; font-size: 0.95rem;">
+          <i class="fa-solid fa-calendar-days"></i> Manage All Appointments
+        </a>
+      </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Total Appointments</div>
+        <div class="stat-val">{{ stats.total_appointments }}</div>
+      </div>
+      <div class="stat-card pending">
+        <div class="stat-label">Pending Requests</div>
+        <div class="stat-val">{{ stats.pending_appointments }}</div>
+      </div>
+      <div class="stat-card accepted">
+        <div class="stat-label">Accepted Appointments</div>
+        <div class="stat-val">{{ stats.accepted_appointments }}</div>
+      </div>
+      <div class="stat-card triage">
+        <div class="stat-label">Specialist Triage Leads</div>
+        <div class="stat-val">{{ stats.matched_triages }}</div>
+      </div>
+    </div>
+
+    <!-- Appointment Requests Table -->
+    <div class="card-box">
+      <div class="card-box-header">
+        <div class="card-title"><i class="fa-solid fa-clock" style="color: #f59e0b;"></i> Recent Appointments</div>
+        <a href="{{ url_for('appointments') }}" class="view-all">View All</a>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Phone</th>
+            <th>Date & Time</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if appointments %}
+            {% for appt in appointments %}
+            <tr>
+              <td><strong>{{ appt.patient_name }}</strong> ({{ appt.patient_age }}y, {{ appt.patient_gender }})</td>
+              <td>{{ appt.patient_phone or 'N/A' }}</td>
+              <td>{{ appt.appointment_date }} at {{ appt.appointment_time }}</td>
+              <td><span class="badge badge-{{ appt.status }}">{{ appt.status }}</span></td>
+              <td>
+                {% if appt.status == 'Pending' %}
+                  <a href="{{ url_for('accept_appointment', id=appt.id) }}" class="btn-sm btn-accept">Accept</a>
+                  <a href="{{ url_for('reject_appointment', id=appt.id) }}" class="btn-sm btn-reject">Reject</a>
+                {% else %}
+                  <span style="color: var(--muted); font-size: 0.85rem;">{{ appt.status }}</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="5" style="text-align: center; color: var(--muted); padding: 24px;">No appointments assigned yet.</td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Recommended Triage Cases -->
+    {% if triages %}
+    <div class="card-box">
+      <div class="card-box-header">
+        <div class="card-title"><i class="fa-solid fa-stethoscope" style="color: #06b6d4;"></i> Triage Cases for {{ doctor.specialization }}</div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Symptoms</th>
+            <th>Severity</th>
+            <th>Recommendation</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in triages %}
+          <tr>
+            <td><strong>{{ t.patient_name }}</strong></td>
+            <td>{{ t.symptoms }}</td>
+            <td><span class="badge badge-{{ t.severity }}">{{ t.severity }}</span></td>
+            <td><small>{{ t.recommendation[:120] }}...</small></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+  </main>
+
+</body>
+</html>

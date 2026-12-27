@@ -1,0 +1,389 @@
+{% extends "base.html" %}
+{% block title %}AI Health Triage - Symptoms Analysis{% endblock %}
+
+{% block content %}
+<style>
+    .triage-container {
+        max-width: 850px;
+        margin: 36px auto;
+        padding: 0 20px;
+    }
+
+    .triage-card {
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+        border: 1px solid var(--border);
+        overflow: hidden;
+    }
+
+    .triage-header {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        color: #ffffff;
+        padding: 28px 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .triage-header-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 1.45rem;
+        font-weight: 700;
+    }
+
+        .triage-header-title i {
+            color: var(--primary);
+            font-size: 1.6rem;
+        }
+
+    .btn-history {
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        padding: 8px 18px;
+        border-radius: 10px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: background 0.2s;
+    }
+
+        .btn-history:hover {
+            background: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+        }
+
+    .triage-body {
+        padding: 32px;
+    }
+
+    .info-alert {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        color: #166534;
+        padding: 14px 18px;
+        border-radius: 12px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 26px;
+        font-size: 0.92rem;
+        line-height: 1.5;
+    }
+
+        .info-alert i {
+            font-size: 1.25rem;
+            color: #16a34a;
+            margin-top: 2px;
+        }
+
+    .form-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 8px;
+    }
+
+    .form-hint {
+        font-size: 0.82rem;
+        color: #6b7280;
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .form-control-custom {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        background: #f9fafb;
+        transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+
+        .form-control-custom:focus {
+            outline: none;
+            background: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.15);
+        }
+
+    textarea.form-control-custom {
+        resize: vertical;
+        min-height: 110px;
+        line-height: 1.5;
+    }
+
+    /* Dynamic Suggestions Dropdown Styling */
+    .symptom-suggestions-box {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: #ffffff;
+        border: 1px solid #d1d5db;
+        border-radius: 0 0 10px 10px;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+        z-index: 1000;
+        max-height: 180px;
+        overflow-y: auto;
+    }
+
+    .suggestion-item {
+        padding: 10px 16px;
+        font-size: 0.9rem;
+        color: #374151;
+        cursor: pointer;
+        border-bottom: 1px solid #f3f4f6;
+        transition: background 0.15s;
+    }
+
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        .suggestion-item:hover {
+            background: #ecfeff;
+            color: #0891b2;
+        }
+
+    .symptom-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .symptom-tag-btn {
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        color: #475569;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+        .symptom-tag-btn:hover {
+            background: #e0f2fe;
+            color: #0284c7;
+            border-color: #7dd3fc;
+        }
+
+    .btn-analyze {
+        width: 100%;
+        background: var(--accent-grad);
+        color: #ffffff;
+        border: none;
+        padding: 14px 24px;
+        border-radius: 12px;
+        font-size: 1.05rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        box-shadow: 0 4px 15px rgba(236, 72, 153, 0.35);
+        transition: transform 0.2s, box-shadow 0.2s;
+        margin-top: 24px;
+    }
+
+        .btn-analyze:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(236, 72, 153, 0.45);
+        }
+</style>
+
+<div class="triage-container">
+    <div class="triage-card">
+        <div class="triage-header">
+            <div class="triage-header-title">
+                <i class="fa-solid fa-brain"></i>
+                <span>AI-Powered Symptom Triage</span>
+            </div>
+            <a href="{{ url_for('triage_history') }}" class="btn-history">
+                <i class="fa-solid fa-clock-rotate-left"></i> View Triage History
+            </a>
+        </div>
+
+        <div class="triage-body">
+            <div class="info-alert">
+                <i class="fa-solid fa-circle-info"></i>
+                <div>
+                    Enter patient symptoms and body temperature. The AI triage engine evaluates physiological indicators, predicts likely conditions, assigns clinical severity, and matches the correct medical specialist.
+                </div>
+            </div>
+
+            <form action="{{ url_for('triage_analyze') }}" method="POST">
+                <!-- Patient Selector -->
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label class="form-label">
+                        <i class="fa-solid fa-hospital-user" style="color: var(--primary);"></i>
+                        Select Patient Record
+                    </label>
+                    <select name="patient_id" class="form-control-custom" required="required">
+                        <option value="">-- Choose Patient --</option>
+                        {% for p in patients %}
+                        {% if session.get('user_role') == 'patient' and session.get('patient_id') == p.id %}
+                        <option value="{{ p.id }}" selected="selected">{{ p.name }} (You)</option>
+                        {% else %}
+                        <option value="{{ p.id }}">{{ p.name }} (ID #{{ p.id }})</option>
+                        {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Symptoms Input with Dynamic Search Dropdown -->
+                <div class="form-group" style="margin-bottom: 20px; position: relative;">
+                    <label class="form-label">
+                        <i class="fa-solid fa-stethoscope" style="color: #ec4899;"></i>
+                        Describe Symptoms
+                    </label>
+                    <textarea name="symptoms"
+                              id="symptomsInput"
+                              class="form-control-custom"
+                              placeholder="Type symptoms here, e.g., fever, dry cough, chest tightness, headache, or nausea..."
+                              autocomplete="off"
+                              required="required"></textarea>
+
+                    <!-- Live Suggestions Dropdown Container -->
+                    <div id="symptomSuggestions" class="symptom-suggestions-box"></div>
+
+                    <div class="form-hint">
+                        <i class="fa-solid fa-globe"></i> Connected to clinical knowledge base. Type keywords to search live suggestions or click quick tags:
+                    </div>
+
+                    <div class="symptom-tags">
+                        <button type="button" class="symptom-tag-btn" onclick="addSymptom('Fever')">+ Fever</button>
+                        <button type="button" class="symptom-tag-btn" onclick="addSymptom('Cough')">+ Cough</button>
+                        <button type="button" class="symptom-tag-btn" onclick="addSymptom('Chest Pain')">+ Chest Pain</button>
+                        <button type="button" class="symptom-tag-btn" onclick="addSymptom('Shortness of breath')">+ Shortness of Breath</button>
+                        <button type="button" class="symptom-tag-btn" onclick="addSymptom('Headache')">+ Headache</button>
+                        <button type="button" class="symptom-tag-btn" onclick="addSymptom('Stomach pain')">+ Stomach Pain</button>
+                        <button type="button" class="symptom-tag-btn" onclick="addSymptom('Back pain')">+ Back Pain</button>
+                        <button type="button" class="symptom-tag-btn" onclick="addSymptom('Fatigue')">+ Fatigue</button>
+                    </div>
+                </div>
+
+                <!-- Temperature Input -->
+                <div class="form-group" style="margin-bottom: 24px;">
+                    <label class="form-label">
+                        <i class="fa-solid fa-temperature-half" style="color: #f59e0b;"></i>
+                        Body Temperature (°C) <span style="font-size: 0.8rem; font-weight: 500; color: #9ca3af;">(Optional)</span>
+                    </label>
+                    <input type="number"
+                           step="0.1"
+                           min="30"
+                           max="45"
+                           name="temperature"
+                           class="form-control-custom"
+                           placeholder="e.g. 37.5">
+                    <div class="form-hint">Normal body temperature range is 36.5°C – 37.5°C.</div>
+                </div>
+
+                <button type="submit" class="btn-analyze">
+                    <i class="fa-solid fa-magnifying-glass-chart"></i> Analyze Symptoms & Generate Triage Report
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+        // Default value ('') lets TypeScript infer that symptom is a string
+        function addSymptom(symptom = '') {
+            const txt = getSymptomsInput();
+            if (!txt) return;
+
+            const trimmed = (txt.value || '').trim();
+            if (trimmed.length === 0) {
+                txt.value = symptom;
+            } else if (trimmed.toLowerCase().indexOf(symptom.toLowerCase()) === -1) {
+                txt.value = trimmed + ', ' + symptom;
+            }
+            txt.focus();
+        }
+
+        // getElementsByTagName returns typed HTMLTextAreaElement items,
+        // so .value is recognised without any casting
+        function getSymptomsInput() {
+            const list = document.getElementsByTagName('textarea');
+            for (let i = 0; i < list.length; i++) {
+                if (list[i].id === 'symptomsInput') return list[i];
+            }
+            return null;
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const input = getSymptomsInput();
+            const suggestionsBox = document.getElementById('symptomSuggestions');
+
+            if (!input || !suggestionsBox) return;
+
+            input.addEventListener('input', function () {
+                const query = (input.value || '').trim();
+                const terms = query.split(',');
+                const currentTerm = (terms[terms.length - 1] || '').trim();
+
+                if (currentTerm.length < 2) {
+                    suggestionsBox.style.display = 'none';
+                    return;
+                }
+
+                fetch('/api/symptoms/search?q=' + encodeURIComponent(currentTerm))
+                    .then(function (res) { return res.json(); })
+                    .then(function (data) {
+                        suggestionsBox.innerHTML = '';
+
+                        if (data && data.length > 0) {
+                            suggestionsBox.style.display = 'block';
+
+                            // for...of avoids the implicit 'any' callback parameter error
+                            for (const text of data) {
+                                const div = document.createElement('div');
+                                div.className = 'suggestion-item';
+                                div.textContent = text;
+                                div.addEventListener('click', function () {
+                                    terms[terms.length - 1] = ' ' + text;
+                                    input.value = terms.join(',').trim() + ', ';
+                                    suggestionsBox.style.display = 'none';
+                                    input.focus();
+                                });
+                                suggestionsBox.appendChild(div);
+                            }
+                        } else {
+                            suggestionsBox.style.display = 'none';
+                        }
+                    })
+                    .catch(function () {
+                        suggestionsBox.style.display = 'none';
+                    });
+            });
+
+            // composedPath() avoids needing to treat e.target as a Node
+            document.addEventListener('click', function (e) {
+                const path = e.composedPath();
+                if (path.indexOf(input) === -1 && path.indexOf(suggestionsBox) === -1) {
+                    suggestionsBox.style.display = 'none';
+                }
+            });
+        });
+</script>
+{% endblock %}

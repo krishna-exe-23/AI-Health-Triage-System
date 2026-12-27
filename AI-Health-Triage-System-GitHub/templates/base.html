@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}AI Health Triage System{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- ADD THIS BOOTSTRAP 5 CSS LINK HERE -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        :root {
+            --bg: #f3f6fa;
+            --nav-bg: #111827;
+            --card-bg: #ffffff;
+            --primary: #06b6d4;
+            --primary-hover: #0891b2;
+            --accent-grad: linear-gradient(135deg, #ec4899, #8b5cf6);
+            --text: #1f2937;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Navbar */
+        .navbar {
+            background: var(--nav-bg);
+            color: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 32px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .brand {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+            .brand i {
+                font-size: 1.4rem;
+            }
+
+        .nav-links {
+            display: flex;
+            gap: 22px;
+            align-items: center;
+        }
+
+            .nav-links a {
+                color: #d1d5db;
+                text-decoration: none;
+                font-size: 0.95rem;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                transition: color 0.2s;
+            }
+
+                .nav-links a:hover, .nav-links a.active {
+                    color: #ffffff;
+                }
+
+        .badge-notif {
+            background: var(--danger);
+            color: #ffffff;
+            font-size: 0.72rem;
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-weight: 700;
+            margin-left: 3px;
+        }
+
+        /* Account Dropdown */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .btn-account {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.92rem;
+            transition: background 0.2s;
+        }
+
+            .btn-account:hover {
+                background: var(--primary-hover);
+            }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 110%;
+            background: #ffffff;
+            min-width: 230px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            border-radius: 12px;
+            padding: 10px 0;
+            z-index: 1000;
+            border: 1px solid var(--border);
+        }
+
+        .dropdown.show .dropdown-menu {
+            display: block;
+        }
+
+        .dropdown-header {
+            padding: 8px 16px 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--muted);
+            letter-spacing: 0.5px;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 6px 0;
+        }
+
+        .dropdown-item {
+            padding: 9px 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+        }
+
+            .dropdown-item:hover {
+                background: #f3f4f6;
+                color: var(--primary-hover);
+            }
+
+            .dropdown-item i {
+                width: 16px;
+                color: var(--primary);
+            }
+
+        /* Flash Messages */
+        .flash-container {
+            max-width: 1200px;
+            margin: 16px auto 0;
+            padding: 0 20px;
+            width: 100%;
+        }
+
+        .alert {
+            padding: 14px 20px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.92rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+
+        .alert-success {
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .alert-danger {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .alert-warning {
+            background: #fffbeb;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        .alert-info {
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+        }
+
+        .alert-close {
+            background: none;
+            border: none;
+            font-size: 1.25rem;
+            cursor: pointer;
+            color: inherit;
+            padding: 0 4px;
+            line-height: 1;
+        }
+
+        /* Modal Overlay & Card */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(17, 24, 39, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+            .modal-overlay.active {
+                display: flex;
+            }
+
+        .modal-card {
+            background: #ffffff;
+            border-radius: 18px;
+            width: 100%;
+            max-width: 480px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            animation: modalFadeIn 0.25s ease-out;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #06b6d4, #3b82f6);
+            color: #ffffff;
+            padding: 16px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            font-size: 1.15rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 1.3rem;
+            cursor: pointer;
+            opacity: 0.85;
+        }
+
+            .modal-close:hover {
+                opacity: 1;
+            }
+
+        .modal-body {
+            padding: 22px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+
+            .form-control:focus {
+                outline: none;
+                border-color: var(--primary);
+                box-shadow: 0 0 0 3px rgba(6,182,212,0.15);
+            }
+
+        .btn-submit {
+            width: 100%;
+            background: var(--accent-grad);
+            color: #ffffff;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: opacity 0.2s;
+        }
+
+            .btn-submit:hover {
+                opacity: 0.93;
+            }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation -->
+    <header class="navbar">
+        <a href="{{ url_for('index') }}" class="brand">
+            <i class="fa-solid fa-heart-pulse"></i> AI Health Triage
+        </a>
+
+        <nav class="nav-links">
+            <a href="{{ url_for('index') }}"><i class="fa-solid fa-house"></i> Home</a>
+            <a href="{{ url_for('patients') }}"><i class="fa-solid fa-hospital-user"></i> Patients</a>
+            <a href="{{ url_for('doctors') }}"><i class="fa-solid fa-user-doctor"></i> Doctors</a>
+            <a href="{{ url_for('triage') }}"><i class="fa-solid fa-stethoscope"></i> AI Triage</a>
+
+            {% if session.get('user_role') == 'patient' %}
+            <a href="{{ url_for('appointments') }}"><i class="fa-solid fa-calendar-check"></i> My Appointments</a>
+            <a href="{{ url_for('notifications') }}">
+                <i class="fa-solid fa-bell"></i> Notifications
+                {% if unread_notifications_count > 0 %}
+                <span class="badge-notif">{{ unread_notifications_count }}</span>
+                {% endif %}
+            </a>
+            {% elif session.get('user_role') == 'doctor' %}
+            <a href="{{ url_for('doctor_dashboard') }}"><i class="fa-solid fa-gauge-high"></i> Doctor Dashboard</a>
+            <a href="{{ url_for('appointments') }}"><i class="fa-solid fa-calendar-check"></i> Appointments</a>
+            {% elif session.get('user_role') == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}"><i class="fa-solid fa-shield-halved"></i> Admin Dashboard</a>
+            <a href="{{ url_for('appointments') }}"><i class="fa-solid fa-calendar-check"></i> Appointments</a>
+            {% endif %}
+
+            <!-- Account Dropdown Menu -->
+            <div class="dropdown" id="accountDropdown">
+                <button class="btn-account" type="button" onclick="toggleDropdown()">
+                    <i class="fa-solid fa-circle-user"></i>
+                    {% if session.get('user_name') %}
+                    {{ session.get('user_name') }} ({{ session.get('user_role')|title }})
+                    {% else %}
+                    Account
+                    {% endif %}
+                    <i class="fa-solid fa-chevron-down" style="font-size: 0.75rem;"></i>
+                </button>
+
+                <div class="dropdown-menu">
+                    {% if session.get('user_role') %}
+                    <div class="dropdown-header">Signed in as {{ session.get('user_role')|title }}</div>
+                    {% if session.get('user_role') == 'doctor' %}
+                    <a href="{{ url_for('doctor_dashboard') }}" class="dropdown-item"><i class="fa-solid fa-gauge"></i> My Dashboard</a>
+                    {% elif session.get('user_role') == 'admin' %}
+                    <a href="{{ url_for('admin_dashboard') }}" class="dropdown-item"><i class="fa-solid fa-shield-halved"></i> Admin Console</a>
+                    {% endif %}
+                    <div class="dropdown-divider"></div>
+                    <a href="{{ url_for('logout') }}" class="dropdown-item" style="color: var(--danger);"><i class="fa-solid fa-right-from-bracket" style="color: var(--danger);"></i> Logout</a>
+                    {% else %}
+                    <!-- Patient Access -->
+                    <div class="dropdown-header">Patient Access</div>
+                    <button type="button" class="dropdown-item" onclick="openModal('patientLoginModal')"><i class="fa-solid fa-right-to-bracket"></i> Patient Login</button>
+                    <button type="button" class="dropdown-item" onclick="openModal('patientRegisterModal')"><i class="fa-solid fa-user-plus"></i> Patient Register</button>
+
+                    <div class="dropdown-divider"></div>
+
+                    <!-- Doctor Access -->
+                    <div class="dropdown-header">Doctor Access</div>
+                    <button type="button" class="dropdown-item" onclick="openModal('doctorLoginModal')"><i class="fa-solid fa-user-doctor"></i> Doctor Login</button>
+                    <button type="button" class="dropdown-item" onclick="openModal('doctorRegisterModal')"><i class="fa-solid fa-id-card"></i> Doctor Register</button>
+
+                    <div class="dropdown-divider"></div>
+
+                    <!-- Admin Access -->
+                    <div class="dropdown-header">Admin Access</div>
+                    <button type="button" class="dropdown-item" onclick="openModal('adminLoginModal')"><i class="fa-solid fa-lock"></i> Admin Login</button>
+                    <button type="button" class="dropdown-item" onclick="openModal('adminRegisterModal')"><i class="fa-solid fa-shield-halved"></i> Admin Register</button>
+                    {% endif %}
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Flash Messages -->
+    <div class="flash-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, msg in messages %}
+        <div class="alert alert-{{ category }}">
+            <span>{{ msg }}</span>
+            <button type="button" class="alert-close" onclick="closeAlert()">&times;</button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Content Block -->
+    <main style="flex: 1;">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ==================== MODALS ==================== -->
+    <!-- 1. Patient Login Modal -->
+    <div class="modal-overlay" id="patientLoginModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span><i class="fa-solid fa-right-to-bracket"></i> Patient Login</span>
+                <button type="button" class="modal-close" onclick="closeModal('patientLoginModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ url_for('patient_login') }}" method="POST">
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" name="email" class="form-control" placeholder="patient@example.com" required="required">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" name="password" class="form-control" placeholder="Enter password" required="required">
+                    </div>
+                    <button type="submit" class="btn-submit">Login as Patient</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Patient Register Modal -->
+    <div class="modal-overlay" id="patientRegisterModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span><i class="fa-solid fa-user-plus"></i> Patient Registration</span>
+                <button type="button" class="modal-close" onclick="closeModal('patientRegisterModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ url_for('patient_signup') }}" method="POST">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" name="name" class="form-control" minlength="2" placeholder="e.g. Ramesh Patil" required="required">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Age</label>
+                            <input type="number" name="age" class="form-control" min="1" max="120" placeholder="e.g. 32" required="required">
+                        </div>
+                        <div class="form-group">
+                            <label>Gender</label>
+                            <select name="gender" class="form-control" required="required">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number (10 digits)</label>
+                        <input type="tel" name="phone" class="form-control" pattern="[0-9]{10}" title="Please enter a valid 10-digit mobile number" placeholder="9845012345" required="required">
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" name="email" class="form-control" placeholder="name@example.com" required="required">
+                    </div>
+                    <div class="form-group">
+                        <label>Password (Min 6 characters)</label>
+                        <input type="password" name="password" class="form-control" minlength="6" placeholder="Choose a secure password" required="required">
+                    </div>
+                    <div class="form-group">
+                        <label>Address / City</label>
+                        <textarea name="address" class="form-control" rows="2" placeholder="e.g. Bagalkot, Karnataka"></textarea>
+                    </div>
+                    <button type="submit" class="btn-submit">Create Patient Account</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Doctor Login Modal -->
+    <div class="modal-overlay" id="doctorLoginModal">
+        <div class="modal-card">
+            <div class="modal-header" style="background: linear-gradient(135deg, #4f46e5, #06b6d4);">
+                <span><i class="fa-solid fa-user-doctor"></i> Doctor Login</span>
+                <button type="button" class="modal-close" onclick="closeModal('doctorLoginModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ url_for('doctor_login') }}" method="POST">
+                    <div class="form-group">
+                        <label>Doctor Email</label>
+                        <input type="email" name="email" class="form-control" placeholder="doctor@healthtriage.com" required="required">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" name="password" class="form-control" placeholder="Enter password" required="required">
+                    </div>
+                    <button type="submit" class="btn-submit" style="background: linear-gradient(135deg, #4f46e5, #06b6d4);">Login as Doctor</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Doctor Register Modal -->
+    <div class="modal-overlay" id="doctorRegisterModal">
+        <div class="modal-card">
+            <div class="modal-header" style="background: linear-gradient(135deg, #4f46e5, #06b6d4);">
+                <span><i class="fa-solid fa-id-card"></i> Doctor Registration</span>
+                <button type="button" class="modal-close" onclick="closeModal('doctorRegisterModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ url_for('doctor_signup') }}" method="POST">
+                    <div class="form-group">
+                        <label>Doctor Name</label>
+                        <input type="text" name="name" class="form-control" minlength="2" placeholder="e.g. Dr. Rajesh Sharma" required="required">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Specialization</label>
+                            <input type="text" name="specialization" class="form-control" placeholder="e.g. Cardiologist" required="required">
+                        </div>
+                        <div class="form-group">
+                            <label>Experience</label>
+                            <input type="text" name="experience" class="form-control" placeholder="e.g. 10 Years" required="required">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number (10 digits)</label>
+                        <input type="tel" name="phone" class="form-control" pattern="[0-9]{10}" title="Please enter a valid 10-digit mobile number" placeholder="9845012345" required="required">
+                    </div>
+                    <div class="form-group">
+                        <label>Professional Email</label>
+                        <input type="email" name="email" class="form-control" placeholder="doctor@healthtriage.com" required="required">
+                    </div>
+                    <div class="form-group">
+                        <label>Password (Min 6 characters)</label>
+                        <input type="password" name="password" class="form-control" minlength="6" placeholder="Choose a password" required="required">
+                    </div>
+                    <button type="submit" class="btn-submit" style="background: linear-gradient(135deg, #4f46e5, #06b6d4);">Register as Doctor</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Admin Login Modal -->
+    <div class="modal-overlay" id="adminLoginModal">
+        <div class="modal-card">
+            <div class="modal-header" style="background: linear-gradient(135deg, #1f2937, #374151);">
+                <span><i class="fa-solid fa-lock"></i> Administrator Login</span>
+                <button type="button" class="modal-close" onclick="closeModal('adminLoginModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ url_for('admin_login') }}" method="POST">
+                    <div class="form-group">
+                        <label>Admin Email</label>
+                        <input type="email" name="email" class="form-control" placeholder="admin@healthtriage.com" required="required">
+                    </div>
+                    <div class="form-group">
+                        <label>Admin Password</label>
+                        <input type="password" name="password" class="form-control" placeholder="Enter admin password" required="required">
+                    </div>
+                    <button type="submit" class="btn-submit" style="background: linear-gradient(135deg, #111827, #374151);">Login to Admin Console</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. Admin Register Modal -->
+    <div class="modal-overlay" id="adminRegisterModal">
+        <div class="modal-card">
+            <div class="modal-header" style="background: linear-gradient(135deg, #1f2937, #374151);">
+                <span><i class="fa-solid fa-shield-halved"></i> Administrator Registration</span>
+                <button type="button" class="modal-close" onclick="closeModal('adminRegisterModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ url_for('admin_signup') }}" method="POST">
+                    <div class="form-group">
+                        <label>Administrator Name</label>
+                        <input type="text" name="name" class="form-control" minlength="2" placeholder="e.g. Master Admin" required="required">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number (10 digits)</label>
+                        <input type="tel" name="phone" class="form-control" pattern="[0-9]{10}" title="Enter 10-digit mobile number" placeholder="9845000000" required="required">
+                    </div>
+                    <div class="form-group">
+                        <label>Admin Email</label>
+                        <input type="email" name="email" class="form-control" placeholder="admin@domain.com" required="required">
+                    </div>
+                    <div class="form-group">
+                        <label>Password (Min 6 characters)</label>
+                        <input type="password" name="password" class="form-control" minlength="6" placeholder="Choose a secure password" required="required">
+                    </div>
+                    <button type="submit" class="btn-submit" style="background: linear-gradient(135deg, #111827, #374151);">Register Admin</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+            function toggleDropdown() {
+              var dropdown = document.getElementById('accountDropdown');
+              if (dropdown) {
+                dropdown.classList.toggle('show');
+              }
+            }
+
+            function closeAlert() {
+              var ev = window.event;
+              if (ev) {
+                var btn = ev.currentTarget || ev.target;
+                if (btn && btn instanceof Element && btn.parentElement) {
+                  btn.parentElement.remove();
+                }
+              }
+            }
+
+            window.onclick = function(event) {
+              var target = event.target;
+              if (target && target instanceof Element) {
+                if (!target.closest('#accountDropdown')) {
+                  var dropdown = document.getElementById('accountDropdown');
+                  if (dropdown && dropdown.classList.contains('show')) {
+                    dropdown.classList.remove('show');
+                  }
+                }
+              }
+            };
+
+            /**
+             * @param {string} [id]
+             */
+            function openModal(id = '') {
+              var dropdown = document.getElementById('accountDropdown');
+              if (dropdown) {
+                dropdown.classList.remove('show');
+              }
+              if (id) {
+                var modal = document.getElementById(id);
+                if (modal) {
+                  modal.classList.add('active');
+                }
+              }
+            }
+
+            /**
+             * @param {string} [id]
+             */
+            function closeModal(id = '') {
+              if (id) {
+                var modal = document.getElementById(id);
+                if (modal) {
+                  modal.classList.remove('active');
+                }
+              }
+            }
+
+            document.querySelectorAll('.modal-overlay').forEach(function(modal) {
+              modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                  modal.classList.remove('active');
+                }
+              });
+            });
+    </script>
+</body>
+</html>

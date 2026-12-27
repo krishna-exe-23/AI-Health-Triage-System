@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Book Doctor Appointment - AI Health Triage{% endblock %}
+
+{% block content %}
+<style>
+    .booking-card {
+        max-width: 620px;
+        margin: 36px auto;
+        background: #ffffff;
+        border-radius: 18px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        overflow: hidden;
+        border: 1px solid var(--border);
+    }
+
+    .booking-header {
+        background: #0284c7;
+        color: #ffffff;
+        padding: 18px 26px;
+        font-size: 1.2rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .booking-body {
+        padding: 26px;
+    }
+
+    .filter-alert {
+        background: #e0f2fe;
+        color: #0369a1;
+        border-radius: 10px;
+        padding: 12px 18px;
+        margin-bottom: 22px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.92rem;
+        font-weight: 600;
+    }
+
+    .badge-spec {
+        background: #0284c7;
+        color: #ffffff;
+        padding: 3px 10px;
+        border-radius: 12px;
+        font-size: 0.85rem;
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 7px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #374151;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 11px 14px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 0.95rem;
+    }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(6,182,212,0.15);
+        }
+
+    .btn-book-submit {
+        width: 100%;
+        background: #0284c7;
+        color: #ffffff;
+        border: none;
+        padding: 13px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+
+        .btn-book-submit:hover {
+            background: #0369a1;
+        }
+</style>
+
+<div class="booking-card">
+    <div class="booking-header">
+        <i class="fa-solid fa-calendar-plus"></i> Book Doctor Appointment
+    </div>
+
+    <div class="booking-body">
+        {% if required_specialist %}
+        <div class="filter-alert">
+            <i class="fa-solid fa-filter" style="font-size: 1.2rem;"></i>
+            <div>
+                Filtered by AI Triage Analysis: Showing available doctors specialized in
+                <span class="badge-spec">{{ required_specialist }}</span>
+            </div>
+        </div>
+        {% endif %}
+
+        <form action="{{ url_for('add_appointment') }}" method="POST">
+            <!-- Select Patient (Jinja conditional is placed cleanly outside the <option> tag) -->
+            <div class="form-group">
+                <label>Select Patient</label>
+                <select name="patient_id" class="form-control" required="required">
+                    <option value="">-- Choose Patient --</option>
+                    {% for p in patients %}
+                    {% if selected_patient_id == p.id or (session.get('user_role') == 'patient' and session.get('patient_id') == p.id) %}
+                    <option value="{{ p.id }}" selected="selected">ID: {{ p.id }} &mdash; {{ p.name }}</option>
+                    {% else %}
+                    <option value="{{ p.id }}">ID: {{ p.id }} &mdash; {{ p.name }}</option>
+                    {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Select Available Doctor -->
+            <div class="form-group">
+                <label>Select Doctor {% if required_specialist %}({{ required_specialist }}){% endif %}</label>
+                <select name="doctor_id" class="form-control" required="required">
+                    <option value="">-- Choose an Available Doctor --</option>
+                    {% if doctors %}
+                    {% for doc in doctors %}
+                    <option value="{{ doc.id }}">{{ doc.name }} ({{ doc.specialization }}) &mdash; Available</option>
+                    {% endfor %}
+                    {% else %}
+                    <option value="" disabled="disabled">No doctors currently available for this specialization.</option>
+                    {% endif %}
+                </select>
+                <small style="color: var(--muted); margin-top: 4px; display: block;">
+                    <i class="fa-solid fa-circle-info"></i> Only doctors currently on duty and marked Available are displayed.
+                </small>
+            </div>
+
+            <!-- Appointment Date -->
+            <div class="form-group">
+                <label>Appointment Date</label>
+                <input type="date" name="appointment_date" id="appointment_date" min="{{ current_date }}" class="form-control" required="required">
+                <script>// Automatically set the minimum selectable date to today
+document.addEventListener("DOMContentLoaded", function () {
+    const dateInput = document.getElementById('appointment_date');
+    if (dateInput) {
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.setAttribute('min', today);
+    }
+});
+                </script>
+            </div>
+
+            <!-- Appointment Time -->
+            <div class="form-group">
+                <label>Appointment Time</label>
+                <input type="time" name="appointment_time" id="appointment_time" class="form-control" required="required">
+            </div>
+
+            <button type="submit" class="btn-book-submit">
+                <i class="fa-solid fa-calendar-check"></i> Submit Appointment Request
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

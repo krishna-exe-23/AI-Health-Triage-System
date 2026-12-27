@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Patient Records - AI Health Triage{% endblock %}
+
+{% block content %}
+<style>
+    .container {
+        max-width: 1200px;
+        margin: 36px auto;
+        padding: 0 20px;
+    }
+
+    .table-card {
+        background: #fff;
+        border-radius: 18px;
+        box-shadow: 0 4px 18px rgba(0,0,0,0.04);
+        overflow: hidden;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    th {
+        padding: 14px 18px;
+        background: #fafafa;
+        color: #6b7280;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        font-weight: 700;
+    }
+
+    td {
+        padding: 16px 18px;
+        border-bottom: 1px solid #f3f4f6;
+        font-size: 0.92rem;
+    }
+
+    .badge-you {
+        background: #e0f2fe;
+        color: #0284c7;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .btn-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        color: #fff;
+    }
+
+    .btn-edit {
+        background: #f59e0b;
+    }
+
+    .btn-delete {
+        background: #ef4444;
+    }
+</style>
+
+<div class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h2><i class="fa-solid fa-hospital-user" style="color: #0284c7;"></i> Patient Records</h2>
+        {% if session.get('user_role') == 'admin' %}
+        <a href="{{ url_for('add_patient') }}" class="btn-account" style="text-decoration:none;"><i class="fa-solid fa-user-plus"></i> Add Patient</a>
+        {% endif %}
+    </div>
+
+    <div class="table-card">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Age</th>
+                    <th>Gender</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Address</th>
+                    <th style="text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for patient in patients %}
+                <tr>
+                    <td>#{{ patient.id }}</td>
+                    <td>
+                        <strong>{{ patient.name }}</strong>
+                        {% if session.get('user_role') == 'patient' and session.get('patient_id') == patient.id %}
+                        <span class="badge-you">You</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ patient.age }}</td>
+                    <td>{{ patient.gender }}</td>
+                    <td>{{ patient.phone or 'N/A' }}</td>
+                    <td>{{ patient.email }}</td>
+                    <td>{{ patient.address or 'N/A' }}</td>
+                    <td style="text-align: right;">
+                        <!-- Patient can ONLY edit their own record; Admin can edit any -->
+                        {% if session.get('user_role') == 'admin' or (session.get('user_role') == 'patient' and session.get('patient_id') == patient.id) %}
+                        <a href="{{ url_for('edit_patient', id=patient.id) }}" class="btn-icon btn-edit" title="Edit Patient Details">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </a>
+                        {% endif %}
+
+                        <!-- ONLY Admin can delete patient records -->
+                        {% if session.get('user_role') == 'admin' %}
+                        <a href="{{ url_for('delete_patient', id=patient.id) }}" class="btn-icon btn-delete" onclick="return confirm('Delete patient record?');" title="Delete Patient Record">
+                            <i class="fa-solid fa-trash"></i>
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% block title %}AI Health Triage - Notifications{% endblock %}
+
+{% block content %}
+<style>
+    .notif-container {
+        max-width: 800px;
+        margin: 36px auto;
+        padding: 0 20px;
+    }
+
+    .notif-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .notif-title-box {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .notif-title {
+        font-size: 1.65rem;
+        font-weight: 800;
+        color: #111827;
+        margin: 0;
+    }
+
+    .notif-count-badge {
+        background: #e0f2fe;
+        color: #0284c7;
+        font-size: 0.85rem;
+        font-weight: 700;
+        padding: 6px 14px;
+        border-radius: 20px;
+        border: 1px solid #bae6fd;
+    }
+
+    .notif-feed {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .notif-card {
+        background: #ffffff;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        padding: 20px 24px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+        .notif-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
+        }
+
+    .notif-icon-box {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+
+        .notif-icon-box.accepted {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .notif-icon-box.rejected {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .notif-icon-box.general {
+            background: #e0f2fe;
+            color: #0284c7;
+        }
+
+    .notif-content {
+        flex: 1;
+    }
+
+    .notif-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .notif-type {
+        font-size: 0.82rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+        .notif-type.accepted {
+            color: #16a34a;
+        }
+
+        .notif-type.rejected {
+            color: #dc2626;
+        }
+
+        .notif-type.general {
+            color: #0284c7;
+        }
+
+    .notif-time {
+        font-size: 0.8rem;
+        color: #94a3b8;
+    }
+
+    .notif-message {
+        color: #334155;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        margin: 0;
+    }
+
+    .empty-state {
+        background: #ffffff;
+        border-radius: 18px;
+        border: 1px solid var(--border);
+        padding: 60px 20px;
+        text-align: center;
+        color: #64748b;
+    }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: #cbd5e1;
+            margin-bottom: 16px;
+        }
+
+        .empty-state h3 {
+            font-size: 1.2rem;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+</style>
+
+<div class="notif-container">
+    <div class="notif-header">
+        <div class="notif-title-box">
+            <i class="fa-solid fa-bell" style="color: var(--primary); font-size: 1.7rem;"></i>
+            <h1 class="notif-title">My Notifications</h1>
+        </div>
+        {% if notifications %}
+        <div class="notif-count-badge">
+            {{ notifications|length }} Notification{% if notifications|length > 1 %}s{% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    {% if notifications and notifications|length > 0 %}
+    <div class="notif-feed">
+        {% for n in notifications %}
+        {% set is_accepted = 'ACCEPTED' in n.message %}
+        {% set is_rejected = 'REJECTED' in n.message %}
+        <div class="notif-card">
+            {% if is_accepted %}
+            <div class="notif-icon-box accepted">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            {% elif is_rejected %}
+            <div class="notif-icon-box rejected">
+                <i class="fa-solid fa-circle-xmark"></i>
+            </div>
+            {% else %}
+            <div class="notif-icon-box general">
+                <i class="fa-solid fa-info"></i>
+            </div>
+            {% endif %}
+
+            <div class="notif-content">
+                <div class="notif-meta">
+                    {% if is_accepted %}
+                    <span class="notif-type accepted">Appointment Accepted</span>
+                    {% elif is_rejected %}
+                    <span class="notif-type rejected">Appointment Rejected</span>
+                    {% else %}
+                    <span class="notif-type general">System Notification</span>
+                    {% endif %}
+                    <span class="notif-time">{{ n.created_at }}</span>
+                </div>
+                <p class="notif-message">{{ n.message }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fa-regular fa-bell-slash"></i>
+        <h3>No Notifications</h3>
+        <p>You're all caught up! Updates regarding your appointment status will appear here.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mt-4">
+    <h2 class="page-title"><i class="fa-solid fa-clock-rotate-left"></i> Triage History</h2>
+    <a href="{{ url_for('triage') }}" class="btn btn-glow"><i class="fa-solid fa-plus"></i> New Triage</a>
+</div>
+
+<div class="table-card mt-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Patient</th>
+                    <th>Symptoms</th>
+                    <th>Temp</th>
+                    <th>Severity</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in history %}
+                <tr>
+                    <td>{{ t.id }}</td>
+                    <td>{{ t.patient_name }}</td>
+                    <td>{{ t.symptoms[:50] }}{% if t.symptoms|length > 50 %}...{% endif %}</td>
+                    <td>{% if t.temperature %}{{ t.temperature }}°C{% else %}-{% endif %}</td>
+                    <td><span class="severity-badge severity-{{ t.severity|lower }}">{{ t.severity }}</span></td>
+                    <td>{{ t.created_at }}</td>
+                    <td>
+                        <a href="{{ url_for('triage_result', id=t.id) }}" class="btn btn-sm btn-info"><i class="fa-solid fa-eye"></i></a>
+                        <a href="{{ url_for('delete_triage', id=t.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Delete this record?')"><i class="fa-solid fa-trash"></i></a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted">No triage records found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

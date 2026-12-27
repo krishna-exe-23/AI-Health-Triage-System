@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="page-title mt-4"><i class="fa-solid fa-pen"></i> Edit Doctor</h2>
+
+<div class="form-card mt-3">
+    <form method="POST">
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Full Name</label>
+                <input type="text" name="name" class="form-control" value="{{ doctor.name }}" required>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Specialization</label>
+                <select name="specialization" class="form-control" required>
+                    {% set specs = ['General Physician','Cardiologist','Dermatologist','Pediatrician','Neurologist','Orthopedic','ENT Specialist','Psychiatrist'] %}
+                    {% for s in specs %}
+                    <option value="{{ s }}" {% if doctor.specialization==s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Phone</label>
+                <input type="text" name="phone" class="form-control" value="{{ doctor.phone }}" required>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" class="form-control" value="{{ doctor.email }}">
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Experience (Years)</label>
+                <input type="number" name="experience" class="form-control" value="{{ doctor.experience }}" min="0" max="60">
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="availability" class="form-label">Availability Status</label>
+                <select name="availability" id="availability" class="form-control">
+                    <option value="Available" {% if doctor.availability=='Available' %}selected{% endif %}>Available</option>
+                    <option value="On Duty" {% if doctor.availability=='On Duty' %}selected{% endif %}>On Duty</option>
+                    <option value="On Leave" {% if doctor.availability=='On Leave' %}selected{% endif %}>On Leave</option>
+                    <option value="Unavailable" {% if doctor.availability=='Unavailable' %}selected{% endif %}>Unavailable</option>
+                </select>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-glow"><i class="fa-solid fa-floppy-disk"></i> Update Doctor</button>
+        <a href="{{ url_for('doctors') }}" class="btn btn-secondary-custom">Cancel</a>
+    </form>
+</div>
+{% endblock %}

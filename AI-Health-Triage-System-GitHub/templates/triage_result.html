@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Triage Analysis Result{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-9 col-lg-8">
+
+            <div class="card shadow border-0 rounded-3 overflow-hidden mb-4">
+                <div class="card-header p-4 {% if result.severity == 'High' %}bg-danger text-white{% elif result.severity == 'Moderate' %}bg-warning text-dark{% else %}bg-success text-white{% endif %}">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0"><i class="fas fa-stethoscope me-2"></i>AI Clinical Triage Result</h4>
+                        <span class="badge bg-light {% if result.severity == 'High' %}text-danger{% elif result.severity == 'Moderate' %}text-dark{% else %}text-success{% endif %} fs-6 px-3 py-2">
+                            Severity: {{ result.severity }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="card-body p-4">
+                    <!-- Patient Summary -->
+                    <div class="row mb-3 pb-3 border-bottom">
+                        <div class="col-md-6">
+                            <strong>Patient Name:</strong> {{ result.patient_name }}
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <strong>Temperature:</strong> {{ result.temperature if result.temperature else 'N/A' }} °C
+                        </div>
+                    </div>
+
+                    <!-- Symptoms Recorded -->
+                    <div class="mb-4">
+                        <h6 class="text-secondary fw-bold"><i class="fas fa-notes-medical me-2"></i>Symptoms Analyzed:</h6>
+                        <p class="bg-light p-3 rounded text-dark fs-6">{{ result.symptoms }}</p>
+                    </div>
+
+                    <!-- Recommended Specialist Badge -->
+                    {% if result.recommended_specialist %}
+                    <div class="mb-4 p-3 bg-light-subtle border border-primary rounded d-flex align-items-center justify-content-between">
+                        <div>
+                            <i class="fas fa-user-md fa-2x text-primary me-3"></i>
+                            <strong>Recommended Specialist:</strong>
+                            <span class="badge bg-primary fs-6 ms-2">{{ result.recommended_specialist }}</span>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- AI Diagnosis -->
+                    <div class="mb-4">
+                        <h6 class="text-secondary fw-bold"><i class="fas fa-brain me-2"></i>AI Diagnostic Summary:</h6>
+                        <div class="alert alert-secondary border-0 text-dark">
+                            {{ result.ai_diagnosis }}
+                        </div>
+                    </div>
+
+                    <!-- Recommendations -->
+                    <div class="mb-4">
+                        <h6 class="text-secondary fw-bold"><i class="fas fa-list-check me-2"></i>Clinical Recommendations & Action:</h6>
+                        <div class="alert alert-info border-0 text-dark" style="white-space: pre-line;">
+                            {{ result.recommendation }}
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+                        <!-- Direct Link to Book Doctor matching symptom specialist -->
+                        <a href="{{ url_for('add_appointment', triage_id=result.id, patient_id=result.patient_id, specialist=result.recommended_specialist) }}"
+                           class="btn btn-primary btn-lg rounded-pill shadow-sm">
+                            <i class="fas fa-calendar-check me-2"></i>Book Appointment with {{ result.recommended_specialist or 'Doctor' }}
+                        </a>
+
+                        <a href="{{ url_for('triage') }}" class="btn btn-outline-secondary btn-lg rounded-pill">
+                            Analyze Another Symptom
+                        </a>
+                        <a href="{{ url_for('triage_history') }}" class="btn btn-light border btn-lg rounded-pill ms-auto">
+                            View History
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

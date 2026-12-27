@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+{% block title %}AI Health Triage - Appointments{% endblock %}
+
+{% block content %}
+<style>
+    .appts-container {
+        max-width: 1200px;
+        margin: 36px auto;
+        padding: 0 20px;
+    }
+
+    .appts-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .appts-title-box {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .appts-title {
+        font-size: 1.65rem;
+        font-weight: 800;
+        color: #111827;
+        margin: 0;
+    }
+
+    .btn-book-new {
+        background: var(--accent-grad);
+        color: #ffffff;
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 4px 14px rgba(236, 72, 153, 0.35);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+        .btn-book-new:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(236, 72, 153, 0.45);
+            color: #ffffff;
+        }
+
+    .appts-card {
+        background: #ffffff;
+        border-radius: 18px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        border: 1px solid var(--border);
+        overflow: hidden;
+    }
+
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .custom-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+        .custom-table th {
+            background: #f8fafc;
+            color: #475569;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 16px 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .custom-table td {
+            padding: 16px 20px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #1e293b;
+            font-size: 0.92rem;
+            vertical-align: middle;
+        }
+
+        .custom-table tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        .custom-table tr:last-child td {
+            border-bottom: none;
+        }
+
+    .badge-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+        .badge-status.pending {
+            background: #fef3c7;
+            color: #b45309;
+            border: 1px solid #fde68a;
+        }
+
+        .badge-status.accepted {
+            background: #dcfce7;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+        }
+
+        .badge-status.rejected {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+
+    .action-buttons {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-action {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        text-decoration: none;
+        transition: transform 0.15s, opacity 0.15s;
+        border: none;
+        cursor: pointer;
+    }
+
+        .btn-action:hover {
+            transform: scale(1.08);
+            opacity: 0.9;
+        }
+
+    .btn-action-accept {
+        background: #10b981;
+        color: #ffffff;
+    }
+
+    .btn-action-reject {
+        background: #f59e0b;
+        color: #ffffff;
+    }
+
+    .btn-action-delete {
+        background: #ef4444;
+        color: #ffffff;
+    }
+
+    .empty-state {
+        padding: 60px 20px;
+        text-align: center;
+        color: #64748b;
+    }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: #cbd5e1;
+            margin-bottom: 16px;
+        }
+
+        .empty-state h3 {
+            font-size: 1.2rem;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+</style>
+
+<div class="appts-container">
+    <div class="appts-header">
+        <div class="appts-title-box">
+            <i class="fa-solid fa-calendar-check" style="color: var(--primary); font-size: 1.8rem;"></i>
+            <h1 class="appts-title">Appointments</h1>
+        </div>
+        {% if session.get('user_role') in ['patient', 'admin'] %}
+        <a href="{{ url_for('add_appointment') }}" class="btn-book-new">
+            <i class="fa-solid fa-plus"></i> Book Appointment
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="appts-card">
+        {% if appointments and appointments|length > 0 %}
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Specialization</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        {% if session.get('user_role') in ['doctor', 'admin'] %}
+                        <th>Actions</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in appointments %}
+                    <tr>
+                        <td style="font-weight: 700; color: #64748b;">#{{ a.id }}</td>
+                        <td>
+                            <strong style="color: #0f172a;">{{ a.patient_name }}</strong>
+                            {% if a.patient_phone %}
+                            <div style="font-size: 0.8rem; color: #94a3b8;"><i class="fa-solid fa-phone"></i> {{ a.patient_phone }}</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <strong style="color: #0284c7;">{{ a.doctor_name }}</strong>
+                        </td>
+                        <td>
+                            <span style="background: #f1f5f9; padding: 4px 8px; border-radius: 6px; font-size: 0.85rem; color: #475569;">
+                                {{ a.specialization }}
+                            </span>
+                        </td>
+                        <td><i class="fa-regular fa-calendar" style="color: #64748b; margin-right: 4px;"></i> {{ a.appointment_date }}</td>
+                        <td><i class="fa-regular fa-clock" style="color: #64748b; margin-right: 4px;"></i> {{ a.appointment_time }}</td>
+                        <td>
+                            {% if a.status == 'Accepted' %}
+                            <span class="badge-status accepted"><i class="fa-solid fa-check"></i> Accepted</span>
+                            {% elif a.status == 'Rejected' %}
+                            <span class="badge-status rejected"><i class="fa-solid fa-xmark"></i> Rejected</span>
+                            {% else %}
+                            <span class="badge-status pending"><i class="fa-solid fa-hourglass-half"></i> Pending</span>
+                            {% endif %}
+                        </td>
+                        {% if session.get('user_role') in ['doctor', 'admin'] %}
+                        <td>
+                            <div class="action-buttons">
+                                {% if a.status == 'Pending' %}
+                                <a href="{{ url_for('accept_appointment', id=a.id) }}" class="btn-action btn-action-accept" title="Accept Appointment">
+                                    <i class="fa-solid fa-check"></i>
+                                </a>
+                                <a href="{{ url_for('reject_appointment', id=a.id) }}" class="btn-action btn-action-reject" title="Reject Appointment">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </a>
+                                {% endif %}
+                                <a href="{{ url_for('delete_appointment', id=a.id) }}" class="btn-action btn-action-delete" title="Delete Appointment" onclick="return confirm('Are you sure you want to delete this appointment?');">
+                                    <i class="fa-solid fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-calendar-xmark"></i>
+            <h3>No Appointments Found</h3>
+            <p>There are no appointments registered in the system yet.</p>
+            {% if session.get('user_role') in ['patient', 'admin'] %}
+            <a href="{{ url_for('add_appointment') }}" class="btn-book-new" style="margin-top: 14px;">
+                <i class="fa-solid fa-calendar-plus"></i> Schedule First Appointment
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

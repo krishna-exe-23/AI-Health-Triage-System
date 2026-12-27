@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+{% block title %}Administrator Dashboard - AI Health Triage{% endblock %}
+
+{% block content %}
+<style>
+    .container {
+        max-width: 1200px;
+        margin: 32px auto;
+        padding: 0 20px;
+    }
+
+    /* Admin Banner */
+    .admin-header {
+        background: #1e293b;
+        color: #ffffff;
+        padding: 26px 30px;
+        border-radius: 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 28px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    }
+
+    .admin-badge {
+        background: #0284c7;
+        color: #ffffff;
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+    /* Metric Cards Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 18px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        background: #ffffff;
+        padding: 22px;
+        border-radius: 16px;
+        border-left: 5px solid var(--primary);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+
+        .stat-card.green {
+            border-left-color: #10b981;
+        }
+
+        .stat-card.yellow {
+            border-left-color: #f59e0b;
+        }
+
+        .stat-card.purple {
+            border-left-color: #8b5cf6;
+        }
+
+        .stat-card.blue {
+            border-left-color: #3b82f6;
+        }
+
+    .stat-title {
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-weight: 700;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #111827;
+        margin-top: 6px;
+    }
+
+    /* Two-column layout */
+    .dashboard-columns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-bottom: 28px;
+    }
+
+    @media(max-width: 850px) {
+        .dashboard-columns {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .panel-card {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 22px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        margin-bottom: 24px;
+    }
+
+    .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+    }
+
+    .panel-title {
+        font-size: 1.15rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .panel-link {
+        font-size: 0.88rem;
+        color: #0284c7;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th {
+        padding: 10px 12px;
+        background: #f8fafc;
+        font-size: 0.78rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        text-align: left;
+    }
+
+    td {
+        padding: 12px;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 0.88rem;
+    }
+
+    tr:last-child td {
+        border-bottom: none;
+    }
+
+    .badge-status {
+        padding: 3px 8px;
+        border-radius: 10px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .badge-avail {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .badge-unavail {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+</style>
+
+<div class="container">
+    <!-- Admin Header -->
+    <div class="admin-header">
+        <div>
+            <div style="font-size: 1.4rem; font-weight: 800; display: flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-shield-halved" style="color: #38bdf8;"></i> System Administration Console
+            </div>
+            <div style="color: #94a3b8; font-size: 0.92rem; margin-top: 4px;">
+                Welcome, {{ session.get('user_name', 'Administrator') }} &bull; <span class="admin-badge">Admin Privileges Active</span>
+            </div>
+        </div>
+        <div>
+            <a href="{{ url_for('add_doctor') }}" class="btn-account" style="text-decoration: none;">
+                <i class="fa-solid fa-user-plus"></i> Add New Doctor
+            </a>
+        </div>
+    </div>
+
+    <!-- Key Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card blue">
+            <div class="stat-title">Total Patients</div>
+            <div class="stat-value">{{ stats.total_patients }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-title">Registered Doctors</div>
+            <div class="stat-value">{{ stats.total_doctors }}</div>
+        </div>
+        <div class="stat-card green">
+            <div class="stat-title">Doctors Available</div>
+            <div class="stat-value">{{ stats.available_doctors }}</div>
+        </div>
+        <div class="stat-card yellow">
+            <div class="stat-title">Pending Appointments</div>
+            <div class="stat-value">{{ stats.pending_appointments }}</div>
+        </div>
+        <div class="stat-card purple">
+            <div class="stat-title">AI Triage Analyses</div>
+            <div class="stat-value">{{ stats.total_triages }}</div>
+        </div>
+    </div>
+
+    <!-- Management Panels Grid -->
+    <div class="dashboard-columns">
+        <!-- Doctors Directory Panel -->
+        <div class="panel-card">
+            <div class="panel-header">
+                <div class="panel-title"><i class="fa-solid fa-user-doctor" style="color: #0284c7;"></i> Doctors &amp; Availability</div>
+                <a href="{{ url_for('doctors') }}" class="panel-link">Manage All Doctors</a>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Doctor Name</th>
+                        <th>Specialization</th>
+                        <th>Availability</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doc in recent_doctors %}
+                    <tr>
+                        <td><strong>{{ doc.name }}</strong></td>
+                        <td>{{ doc.specialization }}</td>
+                        <td>
+                            {% if doc.is_available %}
+                            <span class="badge-status badge-avail">Available</span>
+                            {% else %}
+                            <span class="badge-status badge-unavail">Unavailable</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('toggle_doctor_availability', id=doc.id) }}" style="font-size: 0.8rem; color: #0284c7; text-decoration: none; font-weight: 600;">
+                                Toggle
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Patients Panel -->
+        <div class="panel-card">
+            <div class="panel-header">
+                <div class="panel-title"><i class="fa-solid fa-hospital-user" style="color: #10b981;"></i> Recent Patients</div>
+                <a href="{{ url_for('patients') }}" class="panel-link">View All Patients</a>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in recent_patients %}
+                    <tr>
+                        <td>#{{ p.id }}</td>
+                        <td><strong>{{ p.name }}</strong></td>
+                        <td>{{ p.phone or 'N/A' }}</td>
+                        <td>{{ p.email }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Appointments Panel -->
+    <div class="panel-card">
+        <div class="panel-header">
+            <div class="panel-title"><i class="fa-solid fa-calendar-days" style="color: #f59e0b;"></i> Recent Appointments</div>
+            <a href="{{ url_for('appointments') }}" class="panel-link">Manage Appointments</a>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Date &amp; Time</th>
+                    <th>Status</th>
+                    <th>Manage</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in recent_appointments %}
+                <tr>
+                    <td>#{{ a.id }}</td>
+                    <td>{{ a.patient_name }}</td>
+                    <td>{{ a.doctor_name }}</td>
+                    <td>{{ a.appointment_date }} at {{ a.appointment_time }}</td>
+                    <td><strong>{{ a.status }}</strong></td>
+                    <td>
+                        {% if a.status == 'Pending' %}
+                        <a href="{{ url_for('accept_appointment', id=a.id) }}" style="color: #10b981; font-weight: 700; margin-right: 8px; text-decoration: none;">Accept</a>
+                        <a href="{{ url_for('reject_appointment', id=a.id) }}" style="color: #ef4444; font-weight: 700; text-decoration: none;">Reject</a>
+                        {% else %}
+                        <span style="color: var(--muted); font-size: 0.85rem;">Completed</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
